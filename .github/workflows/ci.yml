@@ -3,22 +3,17 @@ name: CI - POS Valery
 
 on:
   push:
-    branches:
-      - develop
-      - main
+    branches: [develop, main]
   pull_request:
-    branches:
-      - develop
-      - main
+    branches: [develop, main]
 
 permissions:
   contents: read
 
 jobs:
   backend:
-    name: Validar backend - Java 21
+    name: Backend - Java 21
     runs-on: ubuntu-latest
-
     steps:
       - name: Descargar código
         uses: actions/checkout@v4
@@ -31,19 +26,18 @@ jobs:
           java-version: '21'
           cache: maven
 
-      - name: Compilar y ejecutar pruebas del backend
+      - name: Compilar y probar backend
         if: hashFiles('backend/pom.xml') != ''
         working-directory: backend
         run: mvn -B verify
 
-      - name: Verificar estructura pendiente del backend
+      - name: Backend pendiente
         if: hashFiles('backend/pom.xml') == ''
-        run: echo "Pendiente incorporar backend/pom.xml para ejecutar las pruebas reales."
+        run: echo "Pendiente incorporar backend/pom.xml"
 
   frontend:
-    name: Validar frontend - Node 20
+    name: Frontend - Node 20
     runs-on: ubuntu-latest
-
     steps:
       - name: Descargar código
         uses: actions/checkout@v4
@@ -53,15 +47,13 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '20'
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
 
       - name: Instalar dependencias
         if: hashFiles('frontend/package-lock.json') != ''
         working-directory: frontend
         run: npm ci
 
-      - name: Ejecutar pruebas del frontend
+      - name: Ejecutar pruebas
         if: hashFiles('frontend/package.json') != ''
         working-directory: frontend
         run: npm test --if-present
@@ -71,6 +63,6 @@ jobs:
         working-directory: frontend
         run: npm run build --if-present
 
-      - name: Verificar estructura pendiente del frontend
+      - name: Frontend pendiente
         if: hashFiles('frontend/package.json') == ''
-        run: echo "Pendiente incorporar frontend/package.json para ejecutar las pruebas reales."
+        run: echo "Pendiente incorporar frontend/package.json"
