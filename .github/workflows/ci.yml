@@ -1,16 +1,28 @@
-name: CI
+
+name: CI - POS Valery
 
 on:
   push:
-    branches: [develop, main]
+    branches:
+      - develop
+      - main
   pull_request:
-    branches: [develop, main]
+    branches:
+      - develop
+      - main
+
+permissions:
+  contents: read
 
 jobs:
   backend:
+    name: Validar backend - Java 21
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v4
+      - name: Descargar código
+        uses: actions/checkout@v4
+
       - name: Configurar Java 21
         if: hashFiles('backend/pom.xml') != ''
         uses: actions/setup-java@v4
@@ -18,30 +30,47 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: maven
-      - name: Compilar y probar backend
+
+      - name: Compilar y ejecutar pruebas del backend
         if: hashFiles('backend/pom.xml') != ''
         working-directory: backend
         run: mvn -B verify
-      - name: Backend aún sin código
+
+      - name: Verificar estructura pendiente del backend
         if: hashFiles('backend/pom.xml') == ''
-        run: echo "No hay backend/pom.xml todavía; se omite el build del backend."
+        run: echo "Pendiente incorporar backend/pom.xml para ejecutar las pruebas reales."
 
   frontend:
+    name: Validar frontend - Node 20
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v4
-      - name: Configurar Node 20
+      - name: Descargar código
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js 20
         if: hashFiles('frontend/package.json') != ''
         uses: actions/setup-node@v4
         with:
           node-version: '20'
-      - name: Instalar, probar y compilar frontend
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Instalar dependencias
+        if: hashFiles('frontend/package-lock.json') != ''
+        working-directory: frontend
+        run: npm ci
+
+      - name: Ejecutar pruebas del frontend
         if: hashFiles('frontend/package.json') != ''
         working-directory: frontend
-        run: |
-          npm ci
-          npm test --if-present
-          npm run build --if-present
-      - name: Frontend aún sin código
+        run: npm test --if-present
+
+      - name: Compilar frontend
+        if: hashFiles('frontend/package.json') != ''
+        working-directory: frontend
+        run: npm run build --if-present
+
+      - name: Verificar estructura pendiente del frontend
         if: hashFiles('frontend/package.json') == ''
-        run: echo "No hay frontend/package.json todavía; se omite el build del frontend."
+        run: echo "Pendiente incorporar frontend/package.json para ejecutar las pruebas reales."
