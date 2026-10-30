@@ -1,0 +1,15 @@
+# Java
+target/
+*.class
+# Node
+node_modules/
+dist/
+build/
+# Python
+__pycache__/
+.venv/
+# Entorno
+.env
+.idea/
+.vscode/
+.DS_Store

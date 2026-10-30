@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [develop, main]
+  pull_request:
+    branches: [develop, main]
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configurar Java 21
+        if: hashFiles('backend/pom.xml') != ''
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Compilar y probar backend
+        if: hashFiles('backend/pom.xml') != ''
+        working-directory: backend
+        run: mvn -B verify
+      - name: Backend aún sin código
+        if: hashFiles('backend/pom.xml') == ''
+        run: echo "No hay backend/pom.xml todavía; se omite el build del backend."
+
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configurar Node 20
+        if: hashFiles('frontend/package.json') != ''
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Instalar, probar y compilar frontend
+        if: hashFiles('frontend/package.json') != ''
+        working-directory: frontend
+        run: |
+          npm ci
+          npm test --if-present
+          npm run build --if-present
+      - name: Frontend aún sin código
+        if: hashFiles('frontend/package.json') == ''
+        run: echo "No hay frontend/package.json todavía; se omite el build del frontend."
