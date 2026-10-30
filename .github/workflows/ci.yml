@@ -1,4 +1,5 @@
-name: CI
+
+name: CI - POS Valery
 
 on:
   push:
@@ -6,11 +7,17 @@ on:
   pull_request:
     branches: [develop, main]
 
+permissions:
+  contents: read
+
 jobs:
   backend:
+    name: Backend - Java 21
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Descargar código
+        uses: actions/checkout@v4
+
       - name: Configurar Java 21
         if: hashFiles('backend/pom.xml') != ''
         uses: actions/setup-java@v4
@@ -18,30 +25,44 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: maven
+
       - name: Compilar y probar backend
         if: hashFiles('backend/pom.xml') != ''
         working-directory: backend
         run: mvn -B verify
-      - name: Backend aún sin código
+
+      - name: Backend pendiente
         if: hashFiles('backend/pom.xml') == ''
-        run: echo "No hay backend/pom.xml todavía; se omite el build del backend."
+        run: echo "Pendiente incorporar backend/pom.xml"
 
   frontend:
+    name: Frontend - Node 20
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - name: Configurar Node 20
+      - name: Descargar código
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js 20
         if: hashFiles('frontend/package.json') != ''
         uses: actions/setup-node@v4
         with:
           node-version: '20'
-      - name: Instalar, probar y compilar frontend
+
+      - name: Instalar dependencias
+        if: hashFiles('frontend/package-lock.json') != ''
+        working-directory: frontend
+        run: npm ci
+
+      - name: Ejecutar pruebas
         if: hashFiles('frontend/package.json') != ''
         working-directory: frontend
-        run: |
-          npm ci
-          npm test --if-present
-          npm run build --if-present
-      - name: Frontend aún sin código
+        run: npm test --if-present
+
+      - name: Compilar frontend
+        if: hashFiles('frontend/package.json') != ''
+        working-directory: frontend
+        run: npm run build --if-present
+
+      - name: Frontend pendiente
         if: hashFiles('frontend/package.json') == ''
-        run: echo "No hay frontend/package.json todavía; se omite el build del frontend."
+        run: echo "Pendiente incorporar frontend/package.json"
